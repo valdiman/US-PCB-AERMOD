@@ -115,6 +115,17 @@ kar <- kar[ , -c(7:117)]
 write.csv(kar, file = "Data/Kalamazoo/KalamazooRiver.csv",
           row.names = FALSE)
 
+# Select New Bedford Harbor data ------------------------------------------
+nbh <- d[d$LocationName == 'New Bedford Harbor', ]
+# Remove metadata
+nbh <- nbh[ , !(names(nbh) %in% c("Source", "SampleID", "EPARegion", "StateSampled",
+                                  "PhaseMeasured", "EPAMethod", "AroclorCongener"))]
+# Remove non-reported values
+nbh <- nbh[ , -c(7:117)]
+# Save New Bedford Harbor data
+write.csv(nbh, file = "Data/NewBedfordHarbor/NewBedfordHarbor.csv",
+          row.names = FALSE)
+
 # Select Passaic River data ---------------------------------------------
 par <- d[d$LocationName == 'Passaic River', ]
 # Remove metadata
