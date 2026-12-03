@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------
-# Code use to retrieve eater temperature from a USGS station
+# Code use to retrieve water temperature from a USGS station
 
 # Install packages
 {

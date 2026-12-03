@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------
-# Code use to retrieve eater temperature from a USGS station
+# Code use to retrieve water temperature from a USGS station
 
 # Install packages
 {
@@ -22,7 +22,7 @@
 
 # Read data ---------------------------------------------------------------
 # From Data Folder, Hudson River.csv
-hur <- read.csv("Data/HudsonRiverAlbany/HudsonRiver.csv")
+hur <- read.csv("Data/HudsonRiver/HudsonRiver.csv")
 
 # Convert from "m/d/YYYY" to Date
 hur$SampleDate <- as.Date(hur$SampleDate)
