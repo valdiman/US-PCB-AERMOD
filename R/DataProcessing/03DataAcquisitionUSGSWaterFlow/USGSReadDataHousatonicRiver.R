@@ -80,5 +80,6 @@ hor <- hor %>%
             by = c("SampleDate" = "time"))
 
 # save
-write.csv(hor, "Data/HousatonicRiver/HousatonicRiverMeteoWaterTempFlow.csv", row.names = FALSE)
+write.csv(hor, "Data/HousatonicRiver/HousatonicRiverMeteoWaterTempFlow.csv",
+          row.names = FALSE)
 

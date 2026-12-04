@@ -80,5 +80,6 @@ spr <- spr %>%
             by = c("SampleDate" = "time"))
 
 # save
-write.csv(spr, "Data/SpokaneRiver/SpokaneRiverMeteoWaterTempFlow.csv", row.names = FALSE)
+write.csv(spr, "Data/SpokaneRiver/SpokaneRiverMeteoWaterTempFlow.csv",
+          row.names = FALSE)
 

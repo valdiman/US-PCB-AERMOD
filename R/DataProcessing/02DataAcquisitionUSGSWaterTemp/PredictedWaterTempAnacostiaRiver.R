@@ -154,4 +154,6 @@ out_pred <- out %>%
   select(all_of(names(anr)), pred_water_temp_C)
 
 # ---- 5. Save result ----
-write.csv(out_pred, "Data/AnacostiaRiver/AnacostiaRiverMeteoWaterTemp.csv", row.names = FALSE)
+write.csv(out_pred, "Data/AnacostiaRiver/AnacostiaRiverMeteoWaterTemp.csv",
+          row.names = FALSE)
+

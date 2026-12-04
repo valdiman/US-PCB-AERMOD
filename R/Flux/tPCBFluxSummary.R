@@ -41,6 +41,11 @@ kar <- read.csv("Output/Data/KalamazooRiver/fluxPCBKalamazooRiver2000_2001.csv",
                 check.names = FALSE)
 kar.tpcb <- kar[c("SampleDate", "tPCB")]
 kar.tpcb$Site <- "Kalamazoo River"
+# Portland Harbor
+por <- read.csv("Output/Data/PortlandHarbor/fluxPCBPortlandHarbor08_2018.csv",
+                check.names = FALSE)
+por.tpcb <- por[c("SampleDate", "tPCB")]
+por.tpcb$Site <- "Portland Harbor"
 # Passaic River
 par <- read.csv("Output/Data/PassaicRiver/fluxPCBPassaicRiver2018_2019.csv",
                 check.names = FALSE)
@@ -53,7 +58,8 @@ spr.tpcb <- spr[c("SampleDate", "tPCB")]
 spr.tpcb$Site <- "Spokane River"
 
 # Combine data ------------------------------------------------------------
-flux.tpcb <- rbind(anr.tpcb, fxr.tpcb, hor.tpcb, hur.tpcb, kar.tpcb, par.tpcb, spr.tpcb)
+flux.tpcb <- rbind(anr.tpcb, fxr.tpcb, hor.tpcb, hur.tpcb, kar.tpcb, par.tpcb,
+                   por.tpcb, spr.tpcb)
 
 # Change name of flux
 flux.tpcb <- flux.tpcb %>%
@@ -63,7 +69,6 @@ flux.tpcb <- flux.tpcb %>%
 flux.tpcb$SampleDate <- as.Date(flux.tpcb$SampleDate)
 
 # Add fluxes already calculated from New Bedford Harbor (2015), IHSC (2017) and
-# Portland Harbor (2018)
 
 # New Bedford Harbor (2015)
 # Ref: Martinez, Hadnott, Awad, Herkert, Tomsho, Basra, Scammell, Heiger-Bernays
@@ -106,21 +111,6 @@ new_rows_ihsc <- data.frame(
   Site = rep("IHSC", 10))
 
 flux.tpcb <- bind_rows(flux.tpcb, new_rows_ihsc)
-
-# Portland Harbor (2018)
-# Ref: Slade, Martinez, Mathieu-Campbell, Cohen, Watkins, Hornbuckle (2025)
-# Airborne PCB Concentrations in Portland, Oregon: Emissions and Contributions
-# from the Portland Harbor Superfund Site ACS Environ Sci Technol Air, 2, 12, 2922-2931
-# https://doi.org/10.1021/acsestair.5c00244
-# Flux is the average of the Monte Carlo simulation
-new_rows_ph <- data.frame(
-  SampleDate = as.Date(c(
-    "2018-08-22", "2018-08-23", "2018-08-22")),
-  tPCBFlux = c(
-    458.2249, 387.81, 478.34),
-  Site = rep("Portland Harbor", 3))
-
-flux.tpcb <- bind_rows(flux.tpcb, new_rows_ph)
 
 # Calculate geometric mean per site
 # Create function

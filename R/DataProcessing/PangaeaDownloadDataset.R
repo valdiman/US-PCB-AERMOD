@@ -121,7 +121,7 @@ nbh <- d[d$LocationName == 'New Bedford Harbor', ]
 nbh <- nbh[ , !(names(nbh) %in% c("Source", "SampleID", "EPARegion", "StateSampled",
                                   "PhaseMeasured", "EPAMethod", "AroclorCongener"))]
 # Remove non-reported values
-nbh <- nbh[ , -c(7:117)]
+nbh <- nbh[ , -c(111:117)]
 # Save New Bedford Harbor data
 write.csv(nbh, file = "Data/NewBedfordHarbor/NewBedfordHarbor.csv",
           row.names = FALSE)
@@ -133,8 +133,19 @@ par <- par[ , !(names(par) %in% c("Source", "SampleID", "EPARegion", "StateSampl
                                   "PhaseMeasured", "EPAMethod", "AroclorCongener"))]
 # Remove Aroclor
 par <- par[ , -c(111:117)]
-# Save Fox River data
+# Save Passaic River data
 write.csv(par, file = "Data/PassaicRiver/PassaicRiver.csv",
+          row.names = FALSE)
+
+# Select Portland Harbor data ---------------------------------------------
+por <- d[d$LocationName == 'Portland Harbor', ]
+# Remove metadata
+por <- por[ , !(names(por) %in% c("Source", "SampleID", "EPARegion", "StateSampled",
+                                  "PhaseMeasured", "EPAMethod", "AroclorCongener"))]
+# Remove Aroclor
+por <- por[ , -c(111:117)]
+# Save Portland Harbor data
+write.csv(por, file = "Data/PortlandHarbor/PortlandHarbor.csv",
           row.names = FALSE)
 
 # Select Spokane River data ---------------------------------------------

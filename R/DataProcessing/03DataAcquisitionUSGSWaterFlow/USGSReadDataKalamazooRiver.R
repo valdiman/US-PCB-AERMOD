@@ -80,5 +80,6 @@ kar <- kar %>%
             by = c("SampleDate" = "time"))
 
 # save
-write.csv(kar, "Data/KalamazooRiver/KalamazooRiverMeteoWaterTempFlow.csv", row.names = FALSE)
+write.csv(kar, "Data/KalamazooRiver/KalamazooRiverMeteoWaterTempFlow.csv",
+          row.names = FALSE)
 
