@@ -252,6 +252,27 @@ water_daily <- ndbc_all %>%
 # Review daily water temperature
 summary(water_daily$water_temp)
 
+# Review daily water temperature ------------------------------------------
+summary(water_daily$water_temp)
+
+# Examine NDBC water temperatures around the missing sampling date
+water_daily %>%
+  filter(
+    date >= as.Date("2006-08-09"),
+    date <= as.Date("2006-08-23")
+  ) %>%
+  print()
+
+# Check availability of NDBC water temperatures in 2006
+water_daily %>%
+  filter(year(date) == 2006, !is.na(water_temp)) %>%
+  summarise(
+    First.Date = min(date),
+    Last.Date = max(date),
+    n.days = n()
+  ) %>%
+  print()
+
 # Water temperature time series
 ggplot(water_daily, aes(x = date, y = water_temp)) +
   geom_line() +
@@ -320,7 +341,52 @@ nbh %>%
   distinct() %>%
   print()
 
+# Estimate missing water temperature --------------------------------------
+
+# August 16, 2006: missing NDBC water temperature
+# Linear interpolation between August 14 and August 27
+# August 26 excluded as an interpolation endpoint because
+# only one temperature measurement was available.
+
+temp.ref <- water_daily %>%
+  filter(date %in% as.Date(c("2006-08-14", "2006-08-27"))) %>%
+  arrange(date)
+
+# Estimate water temperature [C]
+temp.estimated <- approx(
+  x = as.numeric(temp.ref$date),
+  y = temp.ref$water_temp,
+  xout = as.numeric(as.Date("2006-08-16"))
+)$y
+
+print(temp.estimated)
+
+# Replace missing water temperature for the three PCB samples
+nbh <- nbh %>%
+  mutate(
+    water_temp = ifelse(
+      SampleDate == as.Date("2006-08-16") & is.na(water_temp),
+      temp.estimated,
+      water_temp
+    )
+  )
+
+# Verify missing environmental parameters
+colSums(is.na(nbh[, c(
+  "air_temp",
+  "wind_speed",
+  "air_pressure",
+  "water_temp"
+)]))
+
+# Verify estimated temperature
+nbh %>%
+  filter(SampleDate == as.Date("2006-08-16")) %>%
+  select(SampleDate, water_temp) %>%
+  print()
+
 # Save data ---------------------------------------------------------------
 write.csv(nbh, "Data/NewBedfordHarbor/NewBedfordHarborMeteoWaterTemp.csv",
           row.names = FALSE)
+
 
