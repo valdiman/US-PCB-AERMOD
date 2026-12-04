@@ -122,10 +122,6 @@ new_rows_ph <- data.frame(
 
 flux.tpcb <- bind_rows(flux.tpcb, new_rows_ph)
 
-# Descriptive stats
-summary(flux.tpcb$tPCBFlux)
-min(flux.tpcb$tPCBFlux)
-
 # Calculate geometric mean per site
 # Create function
 geo_mean <- function(x, na.rm = TRUE) {
@@ -133,20 +129,27 @@ geo_mean <- function(x, na.rm = TRUE) {
   x <- x[x > 0]
   exp(mean(log(x)))
 }
-# Calculate gm using function
-gm.flux.tpcb <- flux.tpcb %>%
+
+# Calculate summary statistics per site
+summary.flux.tpcb <- flux.tpcb %>%
   group_by(Site) %>%
   summarise(
+    AM = mean(tPCBFlux, na.rm = TRUE),
     GM = geo_mean(tPCBFlux),
-    n = sum(!is.na(tPCBFlux) & tPCBFlux > 0)
+    n.total = sum(!is.na(tPCBFlux)),
+    n.positive = sum(!is.na(tPCBFlux) & tPCBFlux > 0),
+    .groups = "drop"
   ) %>%
   mutate(units = "ng/m2/d")
+
+# Display results
+print(summary.flux.tpcb)
 
 # Save data ---------------------------------------------------------------
 write.csv(flux.tpcb, "Output/Data/FluxtPCBAllSites.csv",
           row.names = FALSE)
 
-write.csv(gm.flux.tpcb, "Output/Data/gmFluxtPCBAllSites.csv",
+write.csv(summary.flux.tpcb, "Output/Data/SummaryFluxtPCBAllSites.csv",
           row.names = FALSE)
 
 # Plot

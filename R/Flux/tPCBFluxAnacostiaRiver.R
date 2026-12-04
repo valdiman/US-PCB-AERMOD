@@ -159,13 +159,11 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
       next
     }
     
-    # Internal energy parameters
-    a <- 0.085; b <- 1; c <- 32.7 # dUaw=0.085*M-1.0*n(ortho)+32.7 kJ/mol
-    a2 <- 0.13; b2 <- 2.9; c2 <- 47.8 # dUoa=-0.13*M+2.9*n(ortho)-47.8 kJ/mol
-
-    DeltaUaw <- (a * MW.PCB - b * nOrtho.Cl + c) * 1000 # [J/mol]
-    DeltaUoa <- (-a2 * MW.PCB + b2 * nOrtho.Cl - c2) * 1000 # [J/mol]
-    DeltaUow <- DeltaUaw + DeltaUoa # [J/mol]
+    # Internal energies of phase transfer [J/mol]
+    # Li et al. (2003), Table 21, p. 1586
+    DeltaUaw <- (0.085 * MW.PCB - 1.0 * nOrtho.Cl + 32.7) * 1000
+    DeltaUoa <- (-0.13 * MW.PCB + 2.9 * nOrtho.Cl - 47.8) * 1000
+    DeltaUow <- DeltaUaw + DeltaUoa
     
     # Henry's law constant
     K <- 10^(H0) * 101325 / (R * T) # [Lwater/Lair]

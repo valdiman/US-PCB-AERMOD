@@ -105,6 +105,14 @@ fxr <- read.csv("Data/FoxRiver/FoxRiverMeteoWaterTempConcVF.csv")
 
 # Obtain values
 C.PCB.water <- fxr[, 7:110]
+
+# Verify the number of congener groups
+stopifnot(ncol(C.PCB.water) == nrow(cp))
+
+# Verify congener alignment
+print(data.frame(Chemical.Properties = cp$Congener,
+                 Water.Data = colnames(C.PCB.water)))
+
 SampleSite <- fxr$SiteName
 SampleDate <- fxr$SampleDate
 Latitude <- fxr$Latitude
@@ -150,12 +158,10 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
       next
     }
     
-    # Internal energy parameters
-    a <- 0.85; b <- 1; c <- 32.7
-    a2 <- 0.13; b2 <- 2.9; c2 <- 47.8
-    
-    DeltaUaw <- (a*MW.PCB - b*nOrtho.Cl + c)*1000
-    DeltaUoa <- (-a2*MW.PCB + b2*nOrtho.Cl - c2)*1000
+    # Internal energies of phase transfer [J/mol]
+    # Li et al. (2003), Table 21, p. 1586
+    DeltaUaw <- (0.085 * MW.PCB - 1.0 * nOrtho.Cl + 32.7) * 1000
+    DeltaUoa <- (-0.13 * MW.PCB + 2.9 * nOrtho.Cl - 47.8) * 1000
     DeltaUow <- DeltaUaw + DeltaUoa
     
     # Henry's law constant
@@ -179,13 +185,13 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
     # Water side mass transfer
     visc.water <- 10^(-4.5318-220.57/(149.39-(273.15+T.water)))
     dens.water <- (999.83952+16.945176*T.water - 7.9870401*10^-3*T.water^2 -
-                     46.170461*10^-6*3 + 105.56302*10^-9*T.water^4 -
+                     46.170461*10^-6*T.water^3 + 105.56302*10^-9*T.water^4 -
                      280.54253*10^-12*T.water^5)/(1+16.87985*10^-3*T.water)
     v.water <- visc.water/dens.water*10000
     diff.co2 <- 0.05019*exp(-19.51*1000/(273.15+T.water)/R)
     D.PCB.water <- diff.co2*(MW.PCB/44.0094)^(-0.5)
     Sc.PCB.water <- v.water/D.PCB.water
-    Sc.co2.water <- v.water/diff.co2
+    Sc.co2.water <- 600
     
     k600 <- (4.46 + 7.11*u) # u (air velocity) in m/s, k600 in cm/h
     k600 <- k600 / 60 / 60 # [cm/s]

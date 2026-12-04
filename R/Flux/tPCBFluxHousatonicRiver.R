@@ -105,6 +105,14 @@ hor <- read.csv("Data/HousatonicRiver/housatonicRiverMeteoWaterTempFlowConcVF.cs
 
 # Calculate averages
 C.PCB.water <- hor[, 13:116]
+
+# Verify the number of congener groups
+stopifnot(ncol(C.PCB.water) == nrow(cp))
+
+# Verify congener alignment
+print(data.frame(Chemical.Properties = cp$Congener,
+                 Water.Data = colnames(C.PCB.water)))
+
 SampleSite <- hor$SiteName
 SampleDate <- hor$SampleDate
 Latitude <- hor$Latitude
@@ -152,12 +160,10 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
       next
     }
     
-    # Internal energy parameters
-    a <- 0.85; b <- 1; c <- 32.7
-    a2 <- 0.13; b2 <- 2.9; c2 <- 47.8
-    
-    DeltaUaw <- (a*MW.PCB - b*nOrtho.Cl + c)*1000
-    DeltaUoa <- (-a2*MW.PCB + b2*nOrtho.Cl - c2)*1000
+    # Internal energies of phase transfer [J/mol]
+    # Li et al. (2003), Table 21, p. 1586
+    DeltaUaw <- (0.085 * MW.PCB - 1.0 * nOrtho.Cl + 32.7) * 1000
+    DeltaUoa <- (-0.13 * MW.PCB + 2.9 * nOrtho.Cl - 47.8) * 1000
     DeltaUow <- DeltaUaw + DeltaUoa
     
     # Henry's law constant
@@ -170,7 +176,7 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
     Kdoc.t <- 0.06*Kow.water.t
     # Spencer et al, 2021, https://doi.org/10.1029/2011JG001928
     DOC <- 5.5 # [mg/L] average from similar rivers (Penobscot, Fishing Brook, Hubbard Brook and Potomac)
-    C.PCB.water.f <- Cw/(1 + Kdoc.t*DOC/1000^2) # [pg/L] or [ng/m3]
+    C.PCB.water.f <- Cw/(1 + Kdoc.t*DOC/1000^2)
     
     # Air side mass transfer
     D.water.air <- (10^(-3)*1013.25*((273.15+T.air)^1.75*((1/28.97)+(1/18.0152))^(0.5))/P.atm/(20.1^(1/3)+9.5^(1/3))^2)
@@ -181,20 +187,20 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
     # Water side mass transfer
     visc.water <- 10^(-4.5318-220.57/(149.39-(273.15+T.water)))
     dens.water <- (999.83952+16.945176*T.water - 7.9870401*10^-3*T.water^2 -
-                     46.170461*10^-6*3 + 105.56302*10^-9*T.water^4 -
+                     46.170461*10^-6*T.water^3 + 105.56302*10^-9*T.water^4 -
                      280.54253*10^-12*T.water^5)/(1+16.87985*10^-3*T.water)
     v.water <- visc.water/dens.water*10000
     diff.co2 <- 0.05019*exp(-19.51*1000/(273.15+T.water)/R)
     D.PCB.water <- diff.co2*(MW.PCB/44.0094)^(-0.5)
     Sc.PCB.water <- v.water/D.PCB.water
-    Sc.co2.water <- v.water/diff.co2
+    Sc.co2.water <- 600
     
     k600 <- 13.82 + 0.35 * vw # water velocity (vw) in cm/s, k600 in cm/h
     k600 <- k600 / 60 / 60 # [cm/s]
     V.PCB.water <- k600*(Sc.PCB.water/Sc.co2.water)^(-0.5) # [cm/s]
  
     # Combined air-water mass transfer
-    mtc.PCB <- 1/(1/V.PCB.water + 1/(V.PCB.air * K.final)) # [m/d]
+    mtc.PCB <- 1/(1/V.PCB.water + 1/(V.PCB.air * K.final)) # [cm/s]
     F.PCB.aw[i] <- mtc.PCB * C.PCB.water.f * 60 * 60 * 24 / 100  # [ng/m2/d]
   }
   
@@ -214,7 +220,7 @@ for(i in 1:ncol(C.PCB.water)){
     twater = hor$pred_water_temp_C,
     u10 = (10.4/(log(6.7) + 8.1)) * hor$wind_speed,
     P = hor$air_pressure,
-    vwater <- hor$velocity_cms
+    vwater = hor$velocity_cms
   )
 }
 
