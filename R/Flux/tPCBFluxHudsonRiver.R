@@ -121,9 +121,9 @@ Longitude <- hur$Longitude
 # Environmental conditions
 tair <- hur$air_temp # [C]
 twater <- hur$pred_water_temp_C # [C]
-u <- hur$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
+# Nominal ASOS anemometer height: 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- hur$wind_speed # [m/s]
 P <- hur$air_pressure # [atm]
 
 Num.Congener <- ncol(C.PCB.water)
@@ -220,7 +220,7 @@ for(i in 1:ncol(C.PCB.water)){
     nOrtho.Cl[i], Kow[i],
     tair = hur$air_temp,
     twater = hur$pred_water_temp_C,
-    u10 = (10.4/(log(6.7) + 8.1))*hur$wind_speed,
+    u10 = u10,
     P = hur$air_pressure
   )
 }

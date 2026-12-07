@@ -122,9 +122,9 @@ Longitude <- nbh$Longitude
 # Environmental conditions
 tair <- nbh$air_temp # [C]
 twater <- nbh$water_temp # [C]
-u <- nbh$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
+# Wind speed at nominal ASOS measurement height of 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- nbh$wind_speed # [m/s]
 P <- nbh$air_pressure # [atm]
 
 Num.Congener <- ncol(C.PCB.water)
@@ -238,7 +238,7 @@ for(i in 1:ncol(C.PCB.water)){
     nOrtho.Cl[i], Kow[i],
     tair = nbh$air_temp,
     twater = nbh$water_temp,
-    u10 = (10.4/(log(6.7) + 8.1)) * nbh$wind_speed,
+    u10 = u10,
     P = nbh$air_pressure
   )
 }

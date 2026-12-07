@@ -122,10 +122,10 @@ Longitude <- kar$Longitude
 # Environmental conditions
 tair <- kar$air_temp # [C]
 twater <- kar$pred_water_temp_C # [C]
-u <- kar$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
-P <- kar$air_pressure # [atm]
+# Nominal ASOS anemometer height: 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- kar$wind_speed # [m/s]
+P <- kar$air_pressure # [hPa]
 vwater <- kar$velocity_cms # [cm/s]
 
 Num.Congener <- ncol(C.PCB.water)
@@ -217,11 +217,11 @@ for(i in 1:ncol(C.PCB.water)){
     MW.PCB[i], H0[i],
     C.PCB.water.vec = C.PCB.water[[i]],
     nOrtho.Cl[i], Kow[i],
-    tair = kar$air_temp,
-    twater = kar$pred_water_temp_C,
-    u10 = (10.4/(log(6.7) + 8.1)) * kar$wind_speed,
-    P = kar$air_pressure,
-    vwater <- kar$velocity_cms
+    tair = tair,
+    twater = twater,
+    u10 = u10,
+    P = P,
+    vwater = vwater
   )
 }
 

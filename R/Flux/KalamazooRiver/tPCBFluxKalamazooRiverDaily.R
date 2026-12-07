@@ -136,13 +136,13 @@ Latitude <- kar_subset$Latitude
 Longitude <- kar_subset$Longitude
 
 # Environmental conditions
-tair <- kar_subset$air_temp # [C]
-twater <- kar_subset$pred_water_temp_C # [C]
-u <- kar_subset$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
-P <- kar_subset$air_pressure # [atm]
-vwater <- kar_subset$velocity_cms # [cm/s]
+tair <- kar$air_temp # [C]
+twater <- kar$pred_water_temp_C # [C]
+# Nominal ASOS anemometer height: 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- kar$wind_speed # [m/s]
+P <- kar$air_pressure # [hPa]
+vwater <- kar$velocity_cms # [cm/s]
 
 Num.Congener <- ncol(C.PCB.water)
 Num.Samples <- nrow(kar_subset) 
@@ -233,11 +233,11 @@ for(i in 1:ncol(C.PCB.water)){
     MW.PCB[i], H0[i],
     C.PCB.water.vec = C.PCB.water[[i]],
     nOrtho.Cl[i], Kow[i],
-    tair = kar_subset$air_temp,
-    twater = kar_subset$pred_water_temp_C,
-    u10 = (10.4/(log(6.7) + 8.1)) * kar_subset$wind_speed,
-    P = kar_subset$air_pressure,
-    vwater <- kar_subset$velocity_cms
+    tair = tair,
+    twater = twater,
+    u10 = u10,
+    P = P,
+    vwater = vwater
   )
 }
 

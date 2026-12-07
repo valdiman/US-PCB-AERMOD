@@ -41,6 +41,11 @@ kar <- read.csv("Output/Data/KalamazooRiver/fluxPCBKalamazooRiver2000_2001.csv",
                 check.names = FALSE)
 kar.tpcb <- kar[c("SampleDate", "tPCB")]
 kar.tpcb$Site <- "Kalamazoo River"
+# New Bedford Harbor
+nbh <- read.csv("Output/Data/NewBedfordHarbor/fluxPCBNewBedfordHarbor2006_2007_2015_2016.csv",
+                check.names = FALSE)
+nbh.tpcb <- nbh[c("SampleDate", "tPCB")]
+nbh.tpcb$Site <- "New Bedford Harbor"
 # Portland Harbor
 por <- read.csv("Output/Data/PortlandHarbor/fluxPCBPortlandHarbor08_2018.csv",
                 check.names = FALSE)
@@ -58,8 +63,8 @@ spr.tpcb <- spr[c("SampleDate", "tPCB")]
 spr.tpcb$Site <- "Spokane River"
 
 # Combine data ------------------------------------------------------------
-flux.tpcb <- rbind(anr.tpcb, fxr.tpcb, hor.tpcb, hur.tpcb, kar.tpcb, par.tpcb,
-                   por.tpcb, spr.tpcb)
+flux.tpcb <- rbind(anr.tpcb, fxr.tpcb, hor.tpcb, hur.tpcb, kar.tpcb, nbh.tpcb,
+                   par.tpcb, por.tpcb, spr.tpcb)
 
 # Change name of flux
 flux.tpcb <- flux.tpcb %>%
@@ -68,30 +73,7 @@ flux.tpcb <- flux.tpcb %>%
 # Change SampleDate to date format
 flux.tpcb$SampleDate <- as.Date(flux.tpcb$SampleDate)
 
-# Add fluxes already calculated from New Bedford Harbor (2015), IHSC (2017) and
-
-# New Bedford Harbor (2015)
-# Ref: Martinez, Hadnott, Awad, Herkert, Tomsho, Basra, Scammell, Heiger-Bernays
-# and Hornbuckle (2017) Release of Airborne PCBs from New Bedford Harbor Results
-# in Elevated Concentrations in the Surrounding Air Environ Sci Technol Let 4 (4),
-# 127-131, DOI: 10.1021/acs.estlett.7b00047
-new_rows_nbh <- data.frame(
-  SampleDate = as.Date(c(
-    "2015-08-10", "2015-08-11", "2015-08-12",
-    "2015-08-10", "2015-08-11", "2015-08-12",
-    "2015-08-10", "2015-08-11", "2015-08-12",
-    "2015-08-12", "2015-08-10", "2015-08-11",
-    "2015-08-12")),
-  tPCBFlux = c(
-    608404.8397, 474304.9784, 241960.3095,
-    241838.8647, 271093.9919, 217076.9577,
-    433252.0160, 509458.3228, 462649.2342,
-    1115874.8830, 196906.9311, 152143.7367,
-    187540.6617),
-  Site = rep("New Bedford Harbor", 13))
-
-flux.tpcb <- bind_rows(flux.tpcb, new_rows_nbh)
-
+# Add fluxes already calculated from IHSC (2017) and
 # IHSC (2017)
 # Date corresponds to the midpoint date (passive sampler)
 # Ref: Martinez, Awad, Herkert, Hornbuckle (2019) Determination of PCB fluxes

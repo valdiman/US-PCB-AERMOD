@@ -140,12 +140,12 @@ Latitude <- fxr_subset$Latitude
 Longitude <- fxr_subset$Longitude
 
 # Environmental conditions
-tair <- fxr_subset$air_temp # [C]
-twater <- fxr_subset$pred_water_temp_C # [C]
-u <- fxr_subset$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
-P <- fxr_subset$air_pressure # [atm]
+tair <- fxr$air_temp # [C]
+twater <- fxr$pred_water_temp_C # [C]
+# Nominal ASOS anemometer height: 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- fxr$wind_speed # [m/s]
+P <- fxr$air_pressure # [hPa]
 
 Num.Congener <- ncol(C.PCB.water)
 Num.Samples <- nrow(fxr_subset) 
@@ -239,10 +239,10 @@ for(i in 1:ncol(C.PCB.water)){
     MW.PCB[i], H0[i],
     C.PCB.water.vec = C.PCB.water[[i]],
     nOrtho.Cl[i], Kow[i],
-    tair = fxr_subset$air_temp,
-    twater = fxr_subset$pred_water_temp_C,
-    u10 = (10.4/(log(6.7) + 8.1))*fxr_subset$wind_speed,
-    P = fxr_subset$air_pressure
+    tair = tair,
+    twater = twater,
+    u10 = u10,
+    P = P
   )
 }
 

@@ -121,9 +121,9 @@ Longitude <- hor$Longitude
 # Environmental conditions
 tair <- hor$air_temp # [C]
 twater <- hor$pred_water_temp_C # [C]
-u <- hor$wind_speed # [m/s]
-# Modify u @6.7 m to @10 m
-u10 <- (10.4/(log(6.7) + 8.1)) * u # [m/s]
+# Nominal ASOS anemometer height: 10 m
+# NOAA ASOS User's Guide (1998), Section 3.2
+u10 <- hor$wind_speed # [m/s]
 P <- hor$air_pressure # [atm]
 vwater <- hor$velocity_cms # [cm/s]
 
@@ -218,7 +218,7 @@ for(i in 1:ncol(C.PCB.water)){
     nOrtho.Cl[i], Kow[i],
     tair = hor$air_temp,
     twater = hor$pred_water_temp_C,
-    u10 = (10.4/(log(6.7) + 8.1)) * hor$wind_speed,
+    u10 = u10,
     P = hor$air_pressure,
     vwater = hor$velocity_cms
   )
