@@ -180,7 +180,7 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
     D.water.air <- (10^(-3)*1013.25*((273.15+T.air)^1.75*((1/28.97)+(1/18.0152))^(0.5))/P.atm/(20.1^(1/3)+9.5^(1/3))^2)
     D.PCB.air <- D.water.air*(MW.PCB/18.0152)^(-0.5)
     V.water.air <- 0.2*u + 0.3
-    V.PCB.air <- V.water.air*(D.PCB.air/D.water.air)^(2/3) # [m/d]
+    V.PCB.air <- V.water.air*(D.PCB.air/D.water.air)^(2/3) # [cm/s]
     
     # Water side mass transfer
     visc.water <- 10^(-4.5318-220.57/(149.39-(273.15+T.water)))

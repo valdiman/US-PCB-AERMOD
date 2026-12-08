@@ -3,15 +3,19 @@
 
 # Packages and libraries --------------------------------------------------
 # Install packages
-install.packages("ggplot2")
-install.packages("scales")
-install.packages("dplyr")
+{
+  install.packages("ggplot2")
+  install.packages("scales")
+  install.packages("dplyr")
+  install.packages("lubridate")
+}
 
 # Load libraries
 {
   library(ggplot2)
   library(scales)
   library(dplyr)
+  library(lubridate)
 }
   
 # Read flux data ----------------------------------------------------------
@@ -94,34 +98,40 @@ new_rows_ihsc <- data.frame(
 
 flux.tpcb <- bind_rows(flux.tpcb, new_rows_ihsc)
 
-# Calculate geometric mean per site
-# Create function
-geo_mean <- function(x, na.rm = TRUE) {
-  if (na.rm) x <- x[!is.na(x)]
-  x <- x[x > 0]
-  exp(mean(log(x)))
-}
-
-# Calculate summary statistics per site
-summary.flux.tpcb <- flux.tpcb %>%
+# Descriptive statistics by site ------------------------------------------
+flux.stats.site <- flux.tpcb %>%
   group_by(Site) %>%
   summarise(
+    n = sum(!is.na(tPCBFlux)),
     AM = mean(tPCBFlux, na.rm = TRUE),
-    GM = geo_mean(tPCBFlux),
-    n.total = sum(!is.na(tPCBFlux)),
-    n.positive = sum(!is.na(tPCBFlux) & tPCBFlux > 0),
+    GM = exp(mean(log(tPCBFlux[tPCBFlux > 0]), na.rm = TRUE)),
     .groups = "drop"
   ) %>%
-  mutate(units = "ng/m2/d")
+  arrange(Site)
 
-# Display results
-print(summary.flux.tpcb)
+print(as.data.frame(flux.stats.site))
+
+# Descriptive statistics by site and year ---------------------------------
+flux.stats.year <- flux.tpcb %>%
+  filter(Site != "IHSC") %>%
+  mutate(Year = year(SampleDate)) %>%
+  group_by(Site, Year) %>%
+  summarise(
+    n = sum(!is.na(tPCBFlux)),
+    AM = mean(tPCBFlux, na.rm = TRUE),
+    GM = exp(mean(log(tPCBFlux[tPCBFlux > 0]), na.rm = TRUE)),
+    .groups = "drop"
+  ) %>%
+  arrange(Site, Year)
+
+print(as.data.frame(flux.stats.year))
 
 # Save data ---------------------------------------------------------------
 write.csv(flux.tpcb, "Output/Data/FluxtPCBAllSites.csv",
           row.names = FALSE)
-
-write.csv(summary.flux.tpcb, "Output/Data/SummaryFluxtPCBAllSites.csv",
+write.csv(flux.stats.site, "Output/Data/SummaryFluxtPCBPerSites.csv",
+          row.names = FALSE)
+write.csv(flux.stats.year, "Output/Data/SummaryFluxtPCBAPerYear.csv",
           row.names = FALSE)
 
 # Plot

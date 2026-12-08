@@ -140,15 +140,23 @@ Latitude <- fxr_subset$Latitude
 Longitude <- fxr_subset$Longitude
 
 # Environmental conditions
-tair <- fxr$air_temp # [C]
-twater <- fxr$pred_water_temp_C # [C]
+tair <- fxr_subset$air_temp # [C]
+twater <- fxr_subset$pred_water_temp_C # [C]
 # Nominal ASOS anemometer height: 10 m
 # NOAA ASOS User's Guide (1998), Section 3.2
-u10 <- fxr$wind_speed # [m/s]
-P <- fxr$air_pressure # [hPa]
+u10 <- fxr_subset$wind_speed # [m/s]
+P <- fxr_subset$air_pressure # [hPa]
+
+# Verify alignment of environmental conditions and PCB concentrations
+stopifnot(
+  length(tair) == nrow(C.PCB.water),
+  length(twater) == nrow(C.PCB.water),
+  length(u10) == nrow(C.PCB.water),
+  length(P) == nrow(C.PCB.water)
+)
 
 Num.Congener <- ncol(C.PCB.water)
-Num.Samples <- nrow(fxr_subset) 
+Num.Samples <- nrow(fxr_subset)
 
 # Flux calculations -------------------------------------------------------
 
@@ -201,7 +209,7 @@ final.result <- function(MW.PCB, H0, C.PCB.water.vec, nOrtho.Cl, Kow,
     D.water.air <- (10^(-3)*1013.25*((273.15+T.air)^1.75*((1/28.97)+(1/18.0152))^(0.5))/P.atm/(20.1^(1/3)+9.5^(1/3))^2)
     D.PCB.air <- D.water.air*(MW.PCB/18.0152)^(-0.5)
     V.water.air <- 0.2*u + 0.3
-    V.PCB.air <- V.water.air*(D.PCB.air/D.water.air)^(2/3) # [m/d]
+    V.PCB.air <- V.water.air*(D.PCB.air/D.water.air)^(2/3) # [cm/s]
     
     # Water side mass transfer
     visc.water <- 10^(-4.5318-220.57/(149.39-(273.15+T.water)))
