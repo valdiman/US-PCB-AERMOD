@@ -7,12 +7,14 @@
 }
 
 # Load Libraries
-library(tidyverse)
-library(ggplot2)
-
+{
+  library(tidyverse)
+  library(ggplot2)
+}
+  
 # Read data from Data Folder
 # Concentration in pg/L [pg/m3]
-fox.dat <- read.csv("Data/Aermod/FoxRiver3Sources.csv",
+fox.dat <- read.csv("Data/Aermod/FoxRiver3SourcesV2.csv",
                         stringsAsFactors = FALSE)
 
 # Prepare data
@@ -38,8 +40,8 @@ p_fox <- ggplot(
     width = 0.7
   ) +
   scale_y_continuous(
-    breaks = seq(0, 0.05, 0.01),
-    limits = c(0, 0.05),
+    breaks = seq(0, 500, 100),
+    limits = c(0, 500),
     expand = expansion(mult = c(0, 0))
   ) +
   labs(
@@ -56,5 +58,5 @@ p_fox <- ggplot(
 
 p_fox
 
-ggsave("Output/Plot/Aermod/FoxRiver3Sources.png", plot = p_fox,
+ggsave("Output/Plot/Aermod/FoxRiver3SourcesV2.png", plot = p_fox,
        width = 8, height = 10, units = "in", dpi = 600)
