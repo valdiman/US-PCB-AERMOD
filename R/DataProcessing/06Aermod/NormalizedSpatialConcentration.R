@@ -7,12 +7,14 @@
 }
 
 # Load Libraries
-library(tidyverse)
-library(ggplot2)
+{
+  library(tidyverse)
+  library(ggplot2)
+}
 
 # Read data from Data Folder
 # Concentration in pg/L [pg/m3]
-transec.dat <- read.csv("Data/Aermod/ShoreNormalization.csv",
+transec.dat <- read.csv("Data/Aermod/ShoreNormalizationV2.csv",
                         stringsAsFactors = FALSE)
 
 T1 <- transec.dat %>%
@@ -161,7 +163,7 @@ p <- ggplot(
 
 p
 
-ggsave("Output/Plot/Aermod/PCB_Normalized_Transects.png", plot = p,
+ggsave("Output/Plot/Aermod/PCB_Normalized_TransectsV2.png", plot = p,
        width = 8, height = 10, units = "in", dpi = 600)
 
 
